@@ -1,0 +1,138 @@
+<header role="banner" style="background:#004d40;color:#fff;padding:1rem;text-align:center;font-family:Arial,sans-serif;">
+  <h1>Carpool Mobile App Smoke Test</h1>
+  <p style="margin:0.25rem 0 0;font-weight:400;font-size:1rem;">Quickly verify backend API availability and frontend integration</p>
+</header>
+
+<main role="main" style="max-width:600px;margin:2rem auto;padding:1rem;font-family:Arial,sans-serif;">
+  <section aria-labelledby="api-tests-heading" style="margin-bottom:2rem;">
+    <h2 id="api-tests-heading" style="font-size:1.25rem;color:#004d40;">API Endpoint Tests</h2>
+    <p>Click the buttons below to test key backend API endpoints. Results will display below each test.</p>
+
+    <div style="margin-top:1rem;">
+      <button id="btn-health" type="button" aria-describedby="desc-health" style="background:#00796b;color:#fff;border:none;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;font-size:1rem;">
+        Check Health
+      </button>
+      <p id="desc-health" class="sr-only">Checks the /health endpoint for server status</p>
+      <pre id="result-health" aria-live="polite" style="background:#e0f2f1;color:#004d40;padding:0.5rem;margin-top:0.5rem;border-radius:4px;min-height:2rem;white-space:pre-wrap;"></pre>
+    </div>
+
+    <div style="margin-top:1rem;">
+      <button id="btn-profile" type="button" aria-describedby="desc-profile" style="background:#00796b;color:#fff;border:none;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;font-size:1rem;">
+        Get User Profile
+      </button>
+      <p id="desc-profile" class="sr-only">Fetches a sample user profile from /api/profile</p>
+      <pre id="result-profile" aria-live="polite" style="background:#e0f2f1;color:#004d40;padding:0.5rem;margin-top:0.5rem;border-radius:4px;min-height:2rem;white-space:pre-wrap;"></pre>
+    </div>
+
+    <div style="margin-top:1rem;">
+      <button id="btn-rides" type="button" aria-describedby="desc-rides" style="background:#00796b;color:#fff;border:none;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;font-size:1rem;">
+        List Available Rides
+      </button>
+      <p id="desc-rides" class="sr-only">Retrieves available rides from /api/rides</p>
+      <pre id="result-rides" aria-live="polite" style="background:#e0f2f1;color:#004d40;padding:0.5rem;margin-top:0.5rem;border-radius:4px;min-height:2rem;white-space:pre-wrap;"></pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="ui-test-heading" style="margin-bottom:2rem;">
+    <h2 id="ui-test-heading" style="font-size:1.25rem;color:#004d40;">UI Rendering Test</h2>
+    <p>This section verifies basic UI responsiveness and interaction.</p>
+    <button id="btn-ui-test" type="button" style="background:#00796b;color:#fff;border:none;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;font-size:1rem;">
+      Click Me
+    </button>
+    <p id="ui-test-result" aria-live="polite" style="margin-top:0.5rem;color:#004d40;font-weight:600;"></p>
+  </section>
+
+  <section aria-live="polite" aria-atomic="true" style="border-top:1px solid #004d40;padding-top:1rem;color:#004d40;font-size:0.9rem;">
+    <p><strong>Note:</strong> This page is intended for quick smoke testing only. For comprehensive testing, please use the full test suite.</p>
+  </section>
+</main>
+
+<style>
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0,0,0,0) !important;
+    border: 0 !important;
+  }
+  button:focus {
+    outline: 3px solid #80cbc4;
+    outline-offset: 2px;
+  }
+  button:disabled {
+    background: #b2dfdb;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+  (() => {
+    const endpoints = {
+      health: '/health',
+      profile: '/api/profile',
+      rides: '/api/rides'
+    };
+
+    function setResult(id, message, isError = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = message;
+      el.style.color = isError ? '#b71c1c' : '#004d40';
+    }
+
+    async function fetchJson(url) {
+      try {
+        const response = await fetch(url, {cache: 'no-store'});
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+        }
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        throw new Error(`Fetch error: ${error.message}`);
+      }
+    }
+
+    async function testHealth() {
+      setResult('result-health', 'Testing...');
+      try {
+        const data = await fetchJson(endpoints.health);
+        setResult('result-health', JSON.stringify(data, null, 2));
+      } catch (err) {
+        setResult('result-health', err.message, true);
+      }
+    }
+
+    async function testProfile() {
+      setResult('result-profile', 'Testing...');
+      try {
+        const data = await fetchJson(endpoints.profile);
+        setResult('result-profile', JSON.stringify(data, null, 2));
+      } catch (err) {
+        setResult('result-profile', err.message, true);
+      }
+    }
+
+    async function testRides() {
+      setResult('result-rides', 'Testing...');
+      try {
+        const data = await fetchJson(endpoints.rides);
+        setResult('result-rides', JSON.stringify(data, null, 2));
+      } catch (err) {
+        setResult('result-rides', err.message, true);
+      }
+    }
+
+    document.getElementById('btn-health').addEventListener('click', testHealth);
+    document.getElementById('btn-profile').addEventListener('click', testProfile);
+    document.getElementById('btn-rides').addEventListener('click', testRides);
+
+    document.getElementById('btn-ui-test').addEventListener('click', () => {
+      const resultEl = document.getElementById('ui-test-result');
+      resultEl.textContent = 'UI interaction successful at ' + new Date().toLocaleTimeString();
+    });
+  })();
+</script>
